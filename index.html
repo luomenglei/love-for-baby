@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>致亲爱的宝宝</title>
+<style>
+  body {
+    margin: 0; padding: 0; height: 100vh;
+    background: linear-gradient(135deg, #232526 0%, #414345 100%);
+    display: flex; justify-content: center; align-items: center;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+    transition: background 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  /* --- 爱心 --- */
+  .heart-container {
+    text-align: center; z-index: 10; cursor: pointer;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .heart {
+    position: relative; width: 120px; height: 108px; margin: 0 auto 20px;
+    animation: heartbeat 1.2s infinite ease-in-out;
+    filter: drop-shadow(0 0 20px rgba(255, 71, 87, 0.6));
+  }
+  .heart:before, .heart:after {
+    content: ''; position: absolute; top: 0; width: 62px; height: 100px;
+    border-radius: 50px 50px 0 0; background: #ff4757;
+  }
+  .heart:before { left: 60px; transform: rotate(-45deg); transform-origin: 0 100%; }
+  .heart:after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
+  @keyframes heartbeat {
+    0% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); }
+    45% { transform: scale(1.15); } 60% { transform: scale(1); }
+  }
+  .tap-hint { color: rgba(255,255,255,0.7); font-size: 16px; letter-spacing: 3px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+  /* --- 情书 --- */
+  .letter-box {
+    display: none; position: relative; z-index: 20;
+    padding: 40px 30px; max-width: 600px; width: 90%;
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    box-sizing: border-box; text-align: left; backdrop-filter: blur(10px);
+  }
+  .title {
+    font-size: 26px; color: #ff4757; text-align: center;
+    margin-bottom: 30px; font-weight: bold; opacity: 0; transform: translateY(20px);
+  }
+  .title.show { animation: slideUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  .content-text {
+    font-size: 16px; line-height: 2.2; color: #333;
+    font-weight: 500; white-space: pre-wrap; min-height: 200px;
+  }
+  .cursor {
+    display: inline-block; width: 2px; height: 16px;
+    background-color: #ff4757; animation: blink 1s infinite;
+    vertical-align: middle; margin-left: 2px;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+
+  /* --- 飘落爱心 --- */
+  .falling-heart {
+    position: fixed; top: -50px; color: #ff4757; z-index: 5;
+    user-select: none; pointer-events: none;
+    animation: fall linear forwards; text-shadow: 0 0 5px rgba(255, 71, 87, 0.5);
+  }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(360deg) scale(0.5); opacity: 0; }
+  }
+  /* --- 爆炸粒子 --- */
+  .particle {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 30;
+  }
+</style>
+</head>
+<body>
+
+<div class="heart-container" id="startBtn" onclick="startSurprise()">
+  <div class="heart"></div>
+  <div class="tap-hint">点击开启心意</div>
+</div>
+
+<div class="letter-box" id="letterBox">
+  <div class="title" id="letterTitle">致亲爱的宝宝</div>
+  <div class="content-text" id="typingText"></div>
+</div>
+
+<script>
+  const loveLetter = `宝宝，今天是我们在一起的第一个情人节。
+
+我时常因为有你感到幸福。
+
+每天听见你的声音，想着你的模样，和你分享的生活点滴，和你一起畅享着未来的日子，都让我平凡的日子闪闪发光。
+
+谢谢你出现在我的生命里，让每一个普通瞬间都显得珍贵。`;
+
+  let isTypingFinished = false;
+
+  function startSurprise() {
+    const startBtn = document.getElementById('startBtn');
+    const body = document.body;
+    
+    createExplosion(60);
+    
+    startBtn.style.opacity = '0';
+    startBtn.style.transform = 'scale(0)';
+    setTimeout(() => { startBtn.style.display = 'none'; }, 500);
+
+    body.style.background = 'linear-gradient(135deg, #fff1eb 0%, #ace0f9 100%)';
+    startHeartRain(300); 
+
+    setTimeout(() => {
+      const letterBox = document.getElementById('letterBox');
+      letterBox.style.display = 'block';
+      
+      setTimeout(() => {
+        document.getElementById('letterTitle').classList.add('show');
+        typeWriter();
+      }, 300);
+    }, 600);
+  }
+
+  const textElement = document.getElementById('typingText');
+  let index = 0;
+  
+  function typeWriter() {
+    if (index < loveLetter.length) {
+      textElement.innerHTML += loveLetter.charAt(index);
+      index++;
+      let speed = Math.random() * 80 + 50; 
+      setTimeout(typeWriter, speed);
+    } else {
+      finishTyping();
+    }
+  }
+
+  function finishTyping() {
+    isTypingFinished = true;
+    textElement.innerHTML += "<br><br><div style='text-align:right; color:#ff4757; font-weight:bold; animation: pulse 1.5s infinite;'>永远爱你 ❤️</div>";
+    startHeartRain(100);
+  }
+
+  let heartInterval;
+  function startHeartRain(interval) {
+    if(heartInterval) clearInterval(heartInterval);
+    heartInterval = setInterval(() => {
+      createFallingHeart();
+    }, interval);
+  }
+
+  function createFallingHeart() {
+    const heart = document.createElement('div');
+    heart.classList.add('falling-heart');
+    heart.innerHTML = '❤'; 
+    
+    const startX = Math.random() * window.innerWidth;
+    const duration = Math.random() * 3 + 2; 
+    const fontSize = Math.random() * 20 + 10; 
+    const opacity = Math.random() * 0.5 + 0.3; 
+    
+    heart.style.left = `${startX}px`;
+    heart.style.fontSize = `${fontSize}px`;
+    heart.style.opacity = opacity;
+    heart.style.animationDuration = `${duration}s`;
+    
+    document.body.appendChild(heart);
+
+    setTimeout(() => {
+      heart.remove();
+    }, duration * 1000);
+  }
+
+  function createExplosion(count) {
+    const body = document.body;
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+
+    for (let i = 0; i < count; i++) {
+      const particle = document.createElement('div');
+      particle.classList.add('particle');
+      
+      const size = Math.random() * 10 + 5;
+      const color = `hsl(${Math.random() * 20 + 340}, 100%, 65%)`;
+      
+      particle.style.width = `${size}px`;
+      particle.style.height = `${size}px`;
+      particle.style.background = color;
+      particle.style.left = `${centerX}px`;
+      particle.style.top = `${centerY}px`;
+      
+      body.appendChild(particle);
+
+      const angle = Math.random() * Math.PI * 2;
+      const distance = Math.random() * 300 + 50;
+      const destX = Math.cos(angle) * distance;
+      const destY = Math.sin(angle) * distance;
+
+      const animation = particle.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${destX}px, ${destY}px) scale(0)`, opacity: 0 }
+      ], {
+        duration: 800 + Math.random() * 400,
+        easing: 'ease-out'
+      });
+
+      animation.onfinish = () => particle.remove();
+    }
+  }
+</script>
+</body>
+</html>
